@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Bookmark, Search, X } from 'lucide-react';
 import appsData from './data/apps.json';
 import type { AppCategory, AppItem } from './types/app';
+import { useAuth } from './contexts/AuthContext';
+import { usePWAInstall } from './hooks/usePWAInstall';
 import { Header } from './components/Header';
 import { FeaturedSpotlight } from './components/FeaturedSpotlight';
 import { AppCard } from './components/AppCard';
@@ -10,6 +12,9 @@ import { AboutStoreSection } from './components/AboutStoreSection';
 import { DownloadModal } from './components/DownloadModal';
 import { UpdateCheckModal } from './components/UpdateCheckModal';
 import { FullscreenAppViewer } from './components/FullscreenAppViewer';
+import { AuthModal } from './components/AuthModal';
+import { PWAInstallModal } from './components/PWAInstallModal';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 const APPS = appsData as AppItem[];
 
@@ -40,8 +45,12 @@ function getAppIdFromHash(): string | null {
 }
 
 export default function App() {
+  const { favoriteAppIds } = useAuth();
+  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+
   const [isDark, setIsDark] = useState<boolean>(getInitialTheme);
   const [activeCategory, setActiveCategory] = useState<AppCategory>('Tất cả');
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedAppId, setSelectedAppId] = useState<string | null>(getAppIdFromHash);
   const [downloadApp, setDownloadApp] = useState<AppItem | null>(null);
@@ -49,39 +58,10 @@ export default function App() {
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isCheckingUpdates, setIsCheckingUpdates] = useState(false);
   const [lastChecked, setLastChecked] = useState<string | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
+  const [pwaModalOpen, setPwaModalOpen] = useState(false);
   const updateTimerRef = useRef<number | null>(null);
-
-  const storePwaItem = useMemo<AppItem>(
-    () => ({
-      id: 'phuc-store-of-web',
-      name: 'PhucStoreOfWeb',
-      author: 'Phúc',
-      developer: 'PhucStoreOfWeb',
-      category: 'Tiện ích cá nhân',
-      version: '1.0.0',
-      updatedAt: '25/12/2026',
-      sizeSummary: 'Web/PWA < 1.5MB • PC/APK đang cập nhật',
-      sizeBreakdown: {
-        web: '< 1.5 MB',
-        pc: 'Đang đóng gói',
-        apk: 'Đang đóng gói',
-      },
-      platforms: ['Web', 'Windows', 'Android'],
-      webUrl: typeof window !== 'undefined' ? window.location.origin + window.location.pathname : 'https://best-web.vun822680-5e9.workers.dev/',
-      exeUrl: '',
-      apkUrl: '',
-      shortDescription: 'Cổng hệ sinh thái tổng hợp các ứng dụng web độc lập từ Phúc.',
-      fullDescription: 'Cổng hệ sinh thái tổng hợp các ứng dụng web độc lập từ Phúc.',
-      features: [],
-      whatsNew: [],
-      iconKey: 'workspace',
-      accentColor: '#01875F',
-      heroImage: '',
-      featured: false,
-      screenshots: [],
-    }),
-    []
-  );
 
   // Sync Tailwind dark mode class and persist choice
   useEffect(() => {
@@ -125,6 +105,7 @@ export default function App() {
   const filteredApps = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return APPS.filter((app) => {
+      if (onlyFavorites && !favoriteAppIds.includes(app.id)) return false;
       const matchesCategory = activeCategory === 'Tất cả' || app.category === activeCategory;
       if (!matchesCategory) return false;
       if (!query) return true;
@@ -141,7 +122,7 @@ export default function App() {
         .toLowerCase();
       return haystack.includes(query);
     });
-  }, [activeCategory, searchQuery]);
+  }, [activeCategory, searchQuery, onlyFavorites, favoriteAppIds]);
 
   const otherApps = useMemo(
     () => (selectedApp ? APPS.filter((a) => a.id !== selectedApp.id) : []),
@@ -181,6 +162,26 @@ export default function App() {
     }
   };
 
+  const handleOpenStoreInstall = async () => {
+    if (isInstallable) {
+      const accepted = await install();
+      if (accepted) return;
+    }
+    setPwaModalOpen(true);
+  };
+
+  const handleOpenAuth = (mode: 'login' | 'signup') => {
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  };
+
+  const handleFilterFavorites = () => {
+    setActiveCategory('Tất cả');
+    setOnlyFavorites(true);
+    setSearchQuery('');
+    handleGoHome();
+  };
+
   const handleCheckUpdates = () => {
     setIsUpdateModalOpen(true);
     setIsCheckingUpdates(true);
@@ -200,7 +201,7 @@ export default function App() {
     }, 950);
   };
 
-  const isFiltering = activeCategory !== 'Tất cả' || searchQuery.trim().length > 0;
+  const isFiltering = onlyFavorites || activeCategory !== 'Tất cả' || searchQuery.trim().length > 0;
 
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-[#131416] text-[#202124] dark:text-[#f1f3f4] transition-colors">
@@ -212,13 +213,20 @@ export default function App() {
             handleGoHome();
           }
         }}
-        onGoHome={handleGoHome}
+        onGoHome={() => {
+          setOnlyFavorites(false);
+          handleGoHome();
+        }}
         onOpenAbout={handleOpenAbout}
         onCheckUpdates={handleCheckUpdates}
+        onOpenStoreInstall={() => void handleOpenStoreInstall()}
+        onOpenAuth={handleOpenAuth}
+        onFilterFavorites={handleFilterFavorites}
         isDark={isDark}
         onToggleTheme={() => setIsDark((prev) => !prev)}
         isCheckingUpdates={isCheckingUpdates}
         showSearchInHeader={true}
+        isInstalled={isInstalled}
       />
 
       <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
@@ -266,12 +274,15 @@ export default function App() {
             >
               <div className="flex items-center gap-1 sm:gap-2 min-w-max">
                 {CATEGORIES.map((category) => {
-                  const isActive = activeCategory === category;
+                  const isActive = !onlyFavorites && activeCategory === category;
                   return (
                     <button
                       key={category}
                       type="button"
-                      onClick={() => setActiveCategory(category)}
+                      onClick={() => {
+                        setOnlyFavorites(false);
+                        setActiveCategory(category);
+                      }}
                       aria-pressed={isActive}
                       className={`relative h-11 px-3.5 sm:px-4 text-sm font-medium whitespace-nowrap shrink-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#01875f] ${
                         isActive
@@ -289,6 +300,26 @@ export default function App() {
                     </button>
                   );
                 })}
+
+                <button
+                  type="button"
+                  onClick={() => setOnlyFavorites((prev) => !prev)}
+                  aria-pressed={onlyFavorites}
+                  className={`relative h-11 px-3.5 sm:px-4 text-sm font-medium whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#01875f] ${
+                    onlyFavorites
+                      ? 'text-[#01875f] dark:text-[#34d399]'
+                      : 'text-[#5f6368] dark:text-[#9aa0a6] hover:text-[#202124] dark:hover:text-[#f1f3f4]'
+                  }`}
+                >
+                  <Bookmark className={`w-3.5 h-3.5 ${onlyFavorites ? 'fill-current' : ''}`} aria-hidden="true" />
+                  <span>Đã lưu ({favoriteAppIds.length})</span>
+                  {onlyFavorites && (
+                    <span
+                      className="absolute bottom-0 left-2 right-2 h-[3px] rounded-t-full bg-[#01875f] dark:bg-[#00a876]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
               </div>
             </nav>
 
@@ -310,7 +341,11 @@ export default function App() {
                     id="catalog-heading"
                     className="text-xl sm:text-[22px] font-semibold tracking-tight text-[#202124] dark:text-[#f1f3f4]"
                   >
-                    {activeCategory === 'Tất cả' ? 'Khám phá ứng dụng' : activeCategory}
+                    {onlyFavorites
+                      ? 'Ứng dụng đã lưu'
+                      : activeCategory === 'Tất cả'
+                      ? 'Khám phá ứng dụng'
+                      : activeCategory}
                   </h2>
                   {searchQuery.trim() && (
                     <p className="text-xs sm:text-[13px] text-[#5f6368] dark:text-[#9aa0a6] mt-1">
@@ -323,6 +358,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => {
+                      setOnlyFavorites(false);
                       setActiveCategory('Tất cả');
                       setSearchQuery('');
                     }}
@@ -348,14 +384,19 @@ export default function App() {
               ) : (
                 <div className="py-16 px-6 rounded-2xl bg-[#f8f9fa] dark:bg-[#1a1c1f] border border-[#e8eaed] dark:border-[#2a2d32] text-center">
                   <p className="text-base font-medium text-[#202124] dark:text-[#f1f3f4]">
-                    Không tìm thấy ứng dụng phù hợp
+                    {onlyFavorites
+                      ? 'Bạn chưa lưu ứng dụng nào'
+                      : 'Không tìm thấy ứng dụng phù hợp'}
                   </p>
                   <p className="text-sm text-[#5f6368] dark:text-[#9aa0a6] mt-1.5">
-                    Hãy thử từ khóa khác hoặc chọn lại danh mục &ldquo;Tất cả&rdquo;.
+                    {onlyFavorites
+                      ? 'Mở trang chi tiết ứng dụng và nhấn nút "Lưu" để đồng bộ vào tài khoản.'
+                      : 'Hãy thử từ khóa khác hoặc chọn lại danh mục "Tất cả".'}
                   </p>
                   <button
                     type="button"
                     onClick={() => {
+                      setOnlyFavorites(false);
                       setActiveCategory('Tất cả');
                       setSearchQuery('');
                     }}
@@ -370,7 +411,7 @@ export default function App() {
             {/* About & Author / Developer Section */}
             <AboutStoreSection
               appCount={APPS.length}
-              onOpenStoreInstall={() => setDownloadApp(storePwaItem)}
+              onOpenStoreInstall={() => void handleOpenStoreInstall()}
             />
           </div>
         )}
@@ -391,6 +432,14 @@ export default function App() {
             >
               Thông tin & Giới thiệu
             </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => void handleOpenStoreInstall()}
+              className="hover:text-[#01875f] dark:hover:text-[#34d399] transition-colors"
+            >
+              Cài ứng dụng
+            </button>
           </div>
           <div className="tabular-nums">
             © 2026 PhucStoreOfWeb · {APPS.length} ứng dụng
@@ -398,7 +447,24 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Download / PWA Modal */}
+      {/* Auth Modal (Google + Email/Password) */}
+      <AuthModal
+        isOpen={authModalOpen}
+        initialMode={authModalMode}
+        onClose={() => setAuthModalOpen(false)}
+      />
+
+      {/* PWA Install Modal (Home Screen logo for Desktop & Mobile) */}
+      <PWAInstallModal
+        isOpen={pwaModalOpen}
+        isInstallable={isInstallable}
+        isInstalled={isInstalled}
+        isIOS={isIOS}
+        onTriggerInstall={install}
+        onClose={() => setPwaModalOpen(false)}
+      />
+
+      {/* App Download / PWA Modal */}
       <DownloadModal app={downloadApp} onClose={() => setDownloadApp(null)} />
 
       {/* Update Check Modal */}
@@ -415,6 +481,9 @@ export default function App() {
       {fullscreenApp && (
         <FullscreenAppViewer app={fullscreenApp} onClose={() => setFullscreenApp(null)} />
       )}
+
+      {/* Offline Connectivity Indicator */}
+      <OfflineIndicator />
     </div>
   );
 }

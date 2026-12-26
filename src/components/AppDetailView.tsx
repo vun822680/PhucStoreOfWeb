@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Bookmark,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -12,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AppItem } from '../types/app';
+import { useAuth } from '../contexts/AuthContext';
 import { AppIcon } from './AppIcon';
 import { ScreenshotFrame } from './ScreenshotFrame';
 
@@ -32,6 +34,8 @@ export function AppDetailView({
   onOpenDownload,
   onLaunchFullscreen,
 }: AppDetailViewProps) {
+  const { favoriteAppIds, toggleFavorite } = useAuth();
+  const isSaved = favoriteAppIds.includes(app.id);
   const [menuOpen, setMenuOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -246,13 +250,27 @@ export function AppDetailView({
               <span>Tải về ứng dụng</span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => void toggleFavorite(app.id)}
+              className={`h-11 px-4 rounded-lg border text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#01875f] ${
+                isSaved
+                  ? 'border-[#01875f]/40 dark:border-[#00a876]/50 bg-[#e6f4ea]/70 dark:bg-[#0d3126]/65 text-[#016a4a] dark:text-[#6ee7b7]'
+                  : 'border-[#dadce0] dark:border-[#3c4043] bg-white dark:bg-[#1a1c1f] text-[#5f6368] dark:text-[#9aa0a6] hover:text-[#202124] dark:hover:text-[#f1f3f4] hover:bg-[#f1f3f4] dark:hover:bg-[#1e2023]'
+              }`}
+              aria-pressed={isSaved}
+            >
+              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} aria-hidden="true" />
+              <span>{isSaved ? 'Đã lưu' : 'Lưu'}</span>
+            </button>
+
             <a
               href={app.webUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-11 px-4 rounded-lg text-[#5f6368] dark:text-[#9aa0a6] hover:text-[#202124] dark:hover:text-[#f1f3f4] hover:bg-[#f1f3f4] dark:hover:bg-[#1e2023] text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+              className="h-11 px-3 rounded-lg text-[#5f6368] dark:text-[#9aa0a6] hover:text-[#202124] dark:hover:text-[#f1f3f4] hover:bg-[#f1f3f4] dark:hover:bg-[#1e2023] text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
             >
-              <span>Mở tab mới</span>
+              <span>Tab mới</span>
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </section>
