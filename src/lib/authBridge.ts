@@ -1,16 +1,8 @@
 export const DEFAULT_AUTH_BRIDGE_URL =
   import.meta.env.VITE_AUTH_BRIDGE_URL ||
-  'https://gen-lang-client-0401052072.firebaseapp.com/auth-bridge.html';
+  'https://web-hub.vun822680-5e9.workers.dev/auth-bridge.html';
 
 export const AUTHORIZED_BRIDGE_CANDIDATES = [
-  {
-    label: 'gen-lang-client-0401052072.firebaseapp.com',
-    url: 'https://gen-lang-client-0401052072.firebaseapp.com/auth-bridge.html',
-  },
-  {
-    label: 'vun822680.github.io',
-    url: 'https://vun822680.github.io/auth-bridge.html',
-  },
   {
     label: 'web-hub.vun822680-5e9.workers.dev',
     url: 'https://web-hub.vun822680-5e9.workers.dev/auth-bridge.html',
@@ -26,6 +18,14 @@ export const AUTHORIZED_BRIDGE_CANDIDATES = [
   {
     label: 'tank-ai-code-arena.vun822680-5e9.workers.dev',
     url: 'https://tank-ai-code-arena.vun822680-5e9.workers.dev/auth-bridge.html',
+  },
+  {
+    label: 'gen-lang-client-0401052072.firebaseapp.com',
+    url: 'https://gen-lang-client-0401052072.firebaseapp.com/auth-bridge.html',
+  },
+  {
+    label: 'vun822680.github.io',
+    url: 'https://vun822680.github.io/auth-bridge.html',
   },
 ];
 
