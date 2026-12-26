@@ -1,7 +1,12 @@
 export const DEFAULT_AUTH_BRIDGE_URL =
-  import.meta.env.VITE_AUTH_BRIDGE_URL || 'https://vun822680.github.io/auth-bridge.html';
+  import.meta.env.VITE_AUTH_BRIDGE_URL ||
+  'https://gen-lang-client-0401052072.firebaseapp.com/auth-bridge.html';
 
 export const AUTHORIZED_BRIDGE_CANDIDATES = [
+  {
+    label: 'gen-lang-client-0401052072.firebaseapp.com',
+    url: 'https://gen-lang-client-0401052072.firebaseapp.com/auth-bridge.html',
+  },
   {
     label: 'vun822680.github.io',
     url: 'https://vun822680.github.io/auth-bridge.html',

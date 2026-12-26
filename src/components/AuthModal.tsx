@@ -31,7 +31,7 @@ function mapFirebaseAuthError(err: unknown): string {
     case 'auth/unauthorized-domain':
       return `Tên miền (${typeof window !== 'undefined' ? window.location.hostname : ''}) chưa được cấp phép trực tiếp. Ứng dụng sẽ tự chuyển qua cầu nối đăng nhập auth-bridge.html.`;
     case 'auth/bridge-closed':
-      return 'Cửa sổ cầu nối đăng nhập đã đóng. Nếu trang hiển thị 404, hãy tải tệp public/auth-bridge.html lên https://vun822680.github.io/auth-bridge.html (hoặc đặt biến VITE_AUTH_BRIDGE_URL trỏ tới dự án cũ đã được cấp phép).';
+      return 'Cửa sổ cầu nối đăng nhập đã đóng. Nếu trang hiển thị 404, hãy triển khai public/auth-bridge.html lên https://gen-lang-client-0401052072.firebaseapp.com/auth-bridge.html (hoặc đặt lên một trong các trang workers.dev cũ đã chạy và cấu hình VITE_AUTH_BRIDGE_URL).';
     case 'auth/bridge-timeout':
       return 'Hết thời gian chờ xác thực qua cầu nối. Vui lòng thử lại.';
     case 'auth/bridge-invalid-url':
