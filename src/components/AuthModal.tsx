@@ -29,7 +29,15 @@ function mapFirebaseAuthError(err: unknown): string {
     case 'auth/invalid-email':
       return 'Định dạng email không hợp lệ.';
     case 'auth/unauthorized-domain':
-      return `Tên miền (${typeof window !== 'undefined' ? window.location.hostname : ''}) chưa được cấp phép trong Firebase. Hãy thêm tên miền này vào Firebase Console > Authentication > Settings > Authorized domains.`;
+      return `Tên miền (${typeof window !== 'undefined' ? window.location.hostname : ''}) chưa được cấp phép trực tiếp. Ứng dụng sẽ tự chuyển qua cầu nối đăng nhập auth-bridge.html.`;
+    case 'auth/bridge-closed':
+      return 'Cửa sổ cầu nối đăng nhập đã đóng. Nếu trang hiển thị 404, hãy tải tệp public/auth-bridge.html lên https://vun822680.github.io/auth-bridge.html (hoặc đặt biến VITE_AUTH_BRIDGE_URL trỏ tới dự án cũ đã được cấp phép).';
+    case 'auth/bridge-timeout':
+      return 'Hết thời gian chờ xác thực qua cầu nối. Vui lòng thử lại.';
+    case 'auth/bridge-invalid-url':
+      return 'Đường dẫn cầu nối đăng nhập (VITE_AUTH_BRIDGE_URL) chưa hợp lệ.';
+    case 'auth/bridge-failed':
+      return 'Không thể nhận phiên đăng nhập Google từ cầu nối. Vui lòng kiểm tra auth-bridge.html.';
     case 'auth/operation-not-allowed':
       return 'Phương thức đăng nhập này chưa được bật trong Firebase Console (Authentication > Sign-in method).';
     case 'auth/too-many-requests':

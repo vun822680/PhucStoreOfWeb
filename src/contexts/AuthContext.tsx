@@ -9,8 +9,10 @@ import {
 } from 'react';
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   onAuthStateChanged,
   sendEmailVerification,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -19,6 +21,7 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../lib/firebase';
+import { signInWithGoogleViaBridge } from '../lib/authBridge';
 
 const MAX_FAVORITES = 20;
 const LOCAL_FAVS_KEY = 'phuc-store-favorites';
@@ -175,7 +178,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [syncVerifiedUserProfile]);
 
   const signInWithGoogle = useCallback(async () => {
-    await signInWithPopup(auth, googleProvider);
+    const loginViaBridge = async () => {
+      const bridgeResult = await signInWithGoogleViaBridge();
+      const credential = GoogleAuthProvider.credential(
+        bridgeResult.idToken,
+        bridgeResult.accessToken
+      );
+      await signInWithCredential(auth, credential);
+    };
+
+    if (
+      typeof window !== 'undefined' &&
+      window.location.hostname === 'phucstoreofweb.vun822680-5e9.workers.dev'
+    ) {
+      await loginViaBridge();
+      return;
+    }
+
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      const code = (error as { code?: string })?.code;
+      if (code === 'auth/unauthorized-domain') {
+        await loginViaBridge();
+        return;
+      }
+      throw error;
+    }
   }, []);
 
   const signInWithEmail = useCallback(async (email: string, password: string) => {
