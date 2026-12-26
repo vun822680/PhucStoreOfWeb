@@ -1,0 +1,6 @@
+{
+  "name": "Hệ Sinh Thái Ứng Dụng",
+  "description": "Cổng ứng dụng Web, PC và Android chuẩn Google Play Store cho các công cụ làm việc, tiện ích cá nhân, lập trình và đấu trường AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

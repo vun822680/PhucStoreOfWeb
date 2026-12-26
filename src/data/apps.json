@@ -1,0 +1,227 @@
+[
+  {
+    "id": "best-web-workspace",
+    "name": "Best Web Workspace",
+    "author": "Phúc",
+    "developer": "PhucStoreOfWeb",
+    "category": "Công cụ đa năng",
+    "version": "1.2.0",
+    "updatedAt": "25/12/2026",
+    "sizeSummary": "Web 1.5MB • PC 5MB • APK 4MB",
+    "sizeBreakdown": {
+      "web": "1.5 MB",
+      "pc": "5 MB",
+      "apk": "4 MB"
+    },
+    "platforms": ["Web", "Windows", "Android"],
+    "webUrl": "https://best-web.vun822680-5e9.workers.dev/",
+    "exeUrl": "",
+    "apkUrl": "",
+    "iconUrl": "/src/assets/icons/best-web-workspace.png",
+    "shortDescription": "Bộ 50 công cụ tiện ích văn phòng, xử lý văn bản, chuyển đổi định dạng và hỗ trợ công việc trực tuyến.",
+    "fullDescription": "Best Web Workspace tập hợp hơn 50 công cụ làm việc thiết yếu trong một giao diện duy nhất. Mọi thao tác xử lý văn bản, định dạng dữ liệu và chuyển đổi tệp đều chạy trực tiếp ngay trên trình duyệt giúp phản hồi tức thì, bảo mật dữ liệu và không làm nặng thiết bị.",
+    "features": [
+      "50+ công cụ tích hợp sẵn cho công việc văn phòng và cá nhân",
+      "Xử lý tức thì ngay trên trình duyệt, không cần tải tệp lên máy chủ",
+      "Không cần cài đặt phần mềm nặng máy, mở là dùng ngay",
+      "Hỗ trợ giao diện tối dịu mắt khi làm việc lâu"
+    ],
+    "whatsNew": [
+      "Tối ưu tốc độ mở nhóm công cụ xử lý văn bản và bảng tính",
+      "Bổ sung chế độ giao diện tối đồng bộ trên mọi tiện ích",
+      "Cải thiện bố cục thao tác một tay trên điện thoại"
+    ],
+    "iconKey": "workspace",
+    "accentColor": "#01875F",
+    "heroImage": "/src/assets/screenshots/best-web-workspace-1.png",
+    "featured": true,
+    "screenshots": [
+      {
+        "id": "bw-1",
+        "title": "Tổng quan & tra cứu nhanh",
+        "caption": "Màn hình chính tích hợp ghi chú nhanh, đồng hồ và công cụ quy đổi tỷ giá trực tiếp hơn 160 tiền tệ.",
+        "image": "/src/assets/screenshots/best-web-workspace-1.png"
+      },
+      {
+        "id": "bw-2",
+        "title": "Danh mục 50 công cụ",
+        "caption": "Phân nhóm rõ ràng theo AI, sáng tạo hình ảnh, văn bản & lập trình, tài chính và năng suất học tập.",
+        "image": "/src/assets/screenshots/best-web-workspace-2.png"
+      },
+      {
+        "id": "bw-3",
+        "title": "Giao diện tối dịu mắt",
+        "caption": "Chuyển đổi mượt mà sang chế độ tối đồng bộ trên toàn bộ thanh bên và khu vực công cụ.",
+        "image": "/src/assets/screenshots/best-web-workspace-3.png"
+      }
+    ]
+  },
+  {
+    "id": "web-hub",
+    "name": "Web Hub",
+    "author": "Phúc",
+    "developer": "PhucStoreOfWeb",
+    "category": "Tiện ích cá nhân",
+    "version": "1.1.0",
+    "updatedAt": "22/12/2026",
+    "sizeSummary": "Web 1.2MB • PC 4MB • APK 3MB",
+    "sizeBreakdown": {
+      "web": "1.2 MB",
+      "pc": "4 MB",
+      "apk": "3 MB"
+    },
+    "platforms": ["Web", "Windows", "Android"],
+    "webUrl": "https://web-hub.vun822680-5e9.workers.dev/",
+    "exeUrl": "",
+    "apkUrl": "",
+    "iconUrl": "/src/assets/icons/web-hub.png",
+    "shortDescription": "Kho lưu trữ, quản lý lối tắt và điều phối các công cụ web cá nhân thông minh.",
+    "fullDescription": "Web Hub giúp bạn sắp xếp toàn bộ liên kết, ứng dụng web và công cụ hay dùng vào một bảng điều khiển gọn gàng duy nhất. Thay vì mở hàng chục tab trình duyệt lộn xộn, bạn có thể truy cập nhanh mọi tài nguyên cá nhân chỉ với một chạm.",
+    "features": [
+      "Tổ chức liên kết và công cụ web khoa học theo nhóm",
+      "Truy cập nhanh một chạm với tốc độ mở tức thì",
+      "Giao diện tối giản tốc độ cao, dung lượng siêu nhẹ"
+    ],
+    "whatsNew": [
+      "Nâng cấp khả năng tìm kiếm và lọc lối tắt tức thời",
+      "Tinh gọn giao diện lưới thẻ trên máy tính bảng và điện thoại",
+      "Giảm dung lượng tải ban đầu xuống còn 1.2MB"
+    ],
+    "iconKey": "hub",
+    "accentColor": "#0284C7",
+    "heroImage": "/src/assets/screenshots/web-hub-1.png",
+    "featured": true,
+    "screenshots": [
+      {
+        "id": "wh-1",
+        "title": "Không gian làm việc & Widget",
+        "caption": "Trang Startpage tích hợp Pomodoro, ghi chú nhanh, việc cần làm, thời tiết và tỷ giá trực tiếp.",
+        "image": "/src/assets/screenshots/web-hub-1.png"
+      },
+      {
+        "id": "wh-2",
+        "title": "Kho thẻ công cụ thông minh",
+        "caption": "Quản lý và phân loại công cụ theo thư mục, thẻ #tag kèm phím tắt mở nhanh từng ứng dụng.",
+        "image": "/src/assets/screenshots/web-hub-2.png"
+      },
+      {
+        "id": "wh-3",
+        "title": "Chế độ nền tối",
+        "caption": "Tối ưu độ tương phản cao, dịu mắt và gọn gàng khi sử dụng làm trang mở đầu hàng ngày.",
+        "image": "/src/assets/screenshots/web-hub-3.png"
+      }
+    ]
+  },
+  {
+    "id": "tank-ai-code-arena",
+    "name": "Tank AI Code Arena",
+    "author": "Phúc",
+    "developer": "PhucStoreOfWeb",
+    "category": "Game & AI",
+    "version": "1.0.5",
+    "updatedAt": "20/12/2026",
+    "sizeSummary": "Web 2.8MB • PC 8MB • APK 6MB",
+    "sizeBreakdown": {
+      "web": "2.8 MB",
+      "pc": "8 MB",
+      "apk": "6 MB"
+    },
+    "platforms": ["Web", "Windows", "Android"],
+    "webUrl": "https://tank-ai-code-arena.vun822680-5e9.workers.dev/",
+    "exeUrl": "",
+    "apkUrl": "",
+    "iconUrl": "/src/assets/icons/tank-ai-code-arena.png",
+    "shortDescription": "Đấu trường lập trình xe tăng trí tuệ nhân tạo — viết chiến thuật và thử sức điều khiển xe tăng tự động.",
+    "fullDescription": "Tank AI Code Arena kết hợp tư duy lập trình với trận đấu chiến thuật trực quan. Bạn tự thiết lập thuật toán di chuyển, quét mục tiêu, né đạn và phối hợp hỏa lực để xe tăng AI của mình giành chiến thắng trên đấu trường vật lý thời gian thực.",
+    "features": [
+      "Mô phỏng vật lý thời gian thực mượt mà trên trình duyệt",
+      "Hỗ trợ lập trình logic AI tùy biến chiến thuật tấn công và phòng thủ",
+      "Đấu trường trực quan sinh động với quỹ đạo và phản hồi rõ ràng"
+    ],
+    "whatsNew": [
+      "Cải thiện độ chính xác cảm biến quét mục tiêu và va chạm tường",
+      "Tối ưu khung hình khi nhiều xe tăng chiến đấu cùng lúc",
+      "Bổ sung bản đồ luyện tập chiến thuật cơ bản"
+    ],
+    "iconKey": "tank",
+    "accentColor": "#D97706",
+    "heroImage": "/src/assets/screenshots/tank-ai-code-arena-1.png",
+    "featured": true,
+    "screenshots": [
+      {
+        "id": "ta-1",
+        "title": "Đấu trường mê cung trực quan",
+        "caption": "Cấu hình đội hình lên đến 10 xe tăng, chọn bản đồ, chế độ chiến đấu và theo dõi bảng điểm trực tiếp.",
+        "image": "/src/assets/screenshots/tank-ai-code-arena-1.png"
+      },
+      {
+        "id": "ta-2",
+        "title": "Bộ não AI — Soạn code JavaScript",
+        "caption": "Chỉnh sửa thuật toán di chuyển, ngắm bắn, né đạn và kiểm tra cú pháp trước khi nạp vào trận.",
+        "image": "/src/assets/screenshots/tank-ai-code-arena-2.png"
+      },
+      {
+        "id": "ta-3",
+        "title": "Mô phỏng trận đấu thời gian thực",
+        "caption": "Quan sát đường đạn, vật phẩm hồi máu và phản xạ chiến thuật của từng xe tăng AI trên sân.",
+        "image": "/src/assets/screenshots/tank-ai-code-arena-3.png"
+      }
+    ]
+  },
+  {
+    "id": "my-code-lab",
+    "name": "MyCodeLab",
+    "author": "Phúc",
+    "developer": "PhucStoreOfWeb",
+    "category": "Lập trình",
+    "version": "1.3.0",
+    "updatedAt": "24/12/2026",
+    "sizeSummary": "Web 2.0MB • PC 6MB • APK 5MB",
+    "sizeBreakdown": {
+      "web": "2.0 MB",
+      "pc": "6 MB",
+      "apk": "5 MB"
+    },
+    "platforms": ["Web", "Windows", "Android"],
+    "webUrl": "https://my-code-lab.vun822680-5e9.workers.dev/",
+    "exeUrl": "",
+    "apkUrl": "",
+    "iconUrl": "/src/assets/icons/my-code-lab.png",
+    "shortDescription": "Môi trường soạn thảo, chạy thử và phân tích mã nguồn web (HTML/CSS/JS) trực tiếp trên trình duyệt.",
+    "fullDescription": "MyCodeLab là phòng thí nghiệm lập trình web gọn nhẹ dành cho việc thử nghiệm ý tưởng, học tập và gỡ lỗi nhanh HTML, CSS, JavaScript. Bạn có thể gõ mã, xem kết quả trực tiếp song song và kiểm tra cấu trúc mã nguồn mà không cần cài đặt IDE phức tạp.",
+    "features": [
+      "Xem trước kết quả giao diện web tức thì khi chỉnh sửa mã",
+      "Phân tích cấu trúc mã HTML, CSS và JavaScript rõ ràng",
+      "Hỗ trợ kiểm tra lỗi cú pháp và gỡ lỗi nhanh gọn"
+    ],
+    "whatsNew": [
+      "Cải tiến khung xem trước chia đôi màn hình linh hoạt hơn",
+      "Tăng tốc bộ phân tích cú pháp và thông báo lỗi dễ hiểu hơn",
+      "Bổ sung bố cục tối ưu cho việc đọc mã trên màn hình nhỏ"
+    ],
+    "iconKey": "codelab",
+    "accentColor": "#4F46E5",
+    "heroImage": "/src/assets/screenshots/my-code-lab-1.png",
+    "featured": true,
+    "screenshots": [
+      {
+        "id": "mc-1",
+        "title": "Soạn thảo & xem trước chia đôi",
+        "caption": "Trình soạn HTML/CSS/JS bên trái kèm khung xem trước đa kích thước và bảng Console bên phải.",
+        "image": "/src/assets/screenshots/my-code-lab-1.png"
+      },
+      {
+        "id": "mc-2",
+        "title": "Phân tích cấu trúc mã nguồn",
+        "caption": "Chấm điểm chất lượng HTML, khả năng tiếp cận, CSS và JS cùng thống kê thẻ, bảng màu chi tiết.",
+        "image": "/src/assets/screenshots/my-code-lab-2.png"
+      },
+      {
+        "id": "mc-3",
+        "title": "Chế độ lập trình nền tối",
+        "caption": "Giao diện tối nổi bật cú pháp mã nguồn giúp viết và gỡ lỗi thoải mái trong thời gian dài.",
+        "image": "/src/assets/screenshots/my-code-lab-3.png"
+      }
+    ]
+  }
+]

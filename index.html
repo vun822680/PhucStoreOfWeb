@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PhucStoreOfWeb — Hệ Sinh Thái Ứng Dụng</title>
+    <meta
+      name="description"
+      content="Cổng ứng dụng Web, PC và Android chuẩn Google Play Store phát triển bởi Phúc — PhucStoreOfWeb."
+    />
+    <meta property="og:title" content="PhucStoreOfWeb — Hệ Sinh Thái Ứng Dụng" />
+    <meta
+      property="og:description"
+      content="Cổng ứng dụng Web, PC và Android chuẩn Google Play Store phát triển bởi Phúc — PhucStoreOfWeb."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#01875f" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('vun-store-theme');
+          if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-white text-[#202124] dark:bg-[#131416] dark:text-[#f1f3f4] antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
