@@ -192,7 +192,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         // Ignore verification email rate limit failures silently
       }
-      setUser({ ...cred.user, displayName: cleanName } as User);
+      setUser(cred.user);
       setProfile({
         uid: cred.user.uid,
         displayName: cleanName,

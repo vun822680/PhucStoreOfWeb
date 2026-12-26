@@ -28,14 +28,18 @@ function mapFirebaseAuthError(err: unknown): string {
       return 'Mật khẩu cần tối thiểu 6 ký tự.';
     case 'auth/invalid-email':
       return 'Định dạng email không hợp lệ.';
+    case 'auth/unauthorized-domain':
+      return `Tên miền (${typeof window !== 'undefined' ? window.location.hostname : ''}) chưa được cấp phép trong Firebase. Hãy thêm tên miền này vào Firebase Console > Authentication > Settings > Authorized domains.`;
     case 'auth/operation-not-allowed':
-      return 'Đăng nhập Email/Mật khẩu chưa được bật trong Firebase Console. Bạn có thể dùng Google hoặc bật mục Email/Password trong Authentication > Sign-in method.';
+      return 'Phương thức đăng nhập này chưa được bật trong Firebase Console (Authentication > Sign-in method).';
     case 'auth/too-many-requests':
       return 'Bạn thao tác quá nhiều lần. Vui lòng đợi một lát rồi thử lại.';
     case 'auth/network-request-failed':
       return 'Lỗi kết nối mạng. Vui lòng kiểm tra Internet.';
     default:
-      return 'Không thể thực hiện xác thực lúc này. Vui lòng thử lại.';
+      return code
+        ? `Không thể thực hiện xác thực (${code}). Vui lòng kiểm tra cấu hình Authentication trong Firebase Console.`
+        : 'Không thể thực hiện xác thực lúc này. Vui lòng thử lại.';
   }
 }
 
