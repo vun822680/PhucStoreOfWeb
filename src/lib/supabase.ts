@@ -14,6 +14,15 @@ export const isSupabaseConfigured =
   /^https?:\/\//i.test(rawUrl) &&
   !rawUrl.includes('YOUR_PROJECT_REF');
 
+export const supabaseUrl = rawUrl;
+export const supabaseAnonKey = rawAnonKey;
+
+export interface EnabledAuthProviders {
+  email: boolean;
+  google: boolean;
+  github: boolean;
+}
+
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(rawUrl, rawAnonKey, {
       auth: {
@@ -23,3 +32,24 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
       },
     })
   : null;
+
+export async function fetchEnabledAuthProviders(): Promise<EnabledAuthProviders> {
+  const fallback: EnabledAuthProviders = { email: true, google: false, github: false };
+  if (!isSupabaseConfigured) return fallback;
+  try {
+    const res = await fetch(`${supabaseUrl}/auth/v1/settings`, {
+      headers: { apikey: supabaseAnonKey },
+    });
+    if (!res.ok) return fallback;
+    const data = (await res.json()) as {
+      external?: { email?: boolean; google?: boolean; github?: boolean };
+    };
+    return {
+      email: data.external?.email !== false,
+      google: Boolean(data.external?.google),
+      github: Boolean(data.external?.github),
+    };
+  } catch {
+    return fallback;
+  }
+}

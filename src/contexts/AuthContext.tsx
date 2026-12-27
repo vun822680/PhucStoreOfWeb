@@ -8,7 +8,11 @@ import {
   type ReactNode,
 } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import {
+  fetchEnabledAuthProviders,
+  isSupabaseConfigured,
+  supabase,
+} from '../lib/supabase';
 
 const MAX_FAVORITES = 20;
 const LOCAL_FAVS_KEY = 'phuc-store-favorites';
@@ -38,6 +42,7 @@ interface AuthContextValue {
   profile: UserProfile | null;
   authReady: boolean;
   isConfigured: boolean;
+  googleEnabled: boolean;
   favoriteAppIds: string[];
   signInWithGoogle: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
@@ -123,6 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
+  const [googleEnabled, setGoogleEnabled] = useState(false);
   const [favoriteAppIds, setFavoriteAppIds] = useState<string[]>(loadLocalFavorites);
 
   const syncUserProfile = useCallback(async (authUser: AuthUser) => {
@@ -205,6 +211,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (active) setAuthReady(true);
     };
 
+    void fetchEnabledAuthProviders().then((providers) => {
+      if (active) setGoogleEnabled(providers.google);
+    });
+
     void supabase.auth
       .getSession()
       .then(({ data }) => applySessionUser(data.session?.user ?? null))
@@ -226,6 +236,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     if (!supabase) throw createNotConfiguredError();
+    if (!googleEnabled) {
+      throw Object.assign(
+        new Error(
+          'Đăng nhập Google hiện chưa được bật trên Supabase. Vui lòng đăng nhập hoặc tạo tài khoản bằng Email & Mật khẩu.'
+        ),
+        { code: 'unsupported_provider' }
+      );
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -233,7 +251,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     });
     if (error) throw error;
-  }, []);
+  }, [googleEnabled]);
 
   const signInWithEmail = useCallback(async (email: string, password: string) => {
     if (!supabase) throw createNotConfiguredError();
@@ -321,6 +339,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       authReady,
       isConfigured: isSupabaseConfigured,
+      googleEnabled,
       favoriteAppIds,
       signInWithGoogle,
       signInWithEmail,
@@ -333,6 +352,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       profile,
       authReady,
+      googleEnabled,
       favoriteAppIds,
       signInWithGoogle,
       signInWithEmail,

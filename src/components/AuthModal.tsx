@@ -71,7 +71,8 @@ function GoogleIcon() {
 }
 
 export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalProps) {
-  const { isConfigured, signInWithGoogle, signInWithEmail, signUpWithEmail } = useAuth();
+  const { isConfigured, googleEnabled, signInWithGoogle, signInWithEmail, signUpWithEmail } =
+    useAuth();
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -258,29 +259,33 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
                 </button>
               </div>
 
-              {/* Google Sign-in Button */}
-              <button
-                type="button"
-                onClick={handleGoogle}
-                disabled={isDisabled}
-                className="w-full h-11 px-4 rounded-lg border border-[#dadce0] dark:border-[#3c4043] bg-white dark:bg-[#202327] hover:bg-[#f8f9fa] dark:hover:bg-[#282c32] text-[#202124] dark:text-[#f1f3f4] text-sm font-medium inline-flex items-center justify-center gap-2.5 transition-colors disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#01875f]"
-              >
-                {loadingGoogle ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <GoogleIcon />
-                )}
-                <span>
-                  {mode === 'login' ? 'Đăng nhập với Google' : 'Đăng ký nhanh với Google'}
-                </span>
-              </button>
+              {googleEnabled && (
+                <>
+                  {/* Google Sign-in Button */}
+                  <button
+                    type="button"
+                    onClick={handleGoogle}
+                    disabled={isDisabled}
+                    className="w-full h-11 px-4 rounded-lg border border-[#dadce0] dark:border-[#3c4043] bg-white dark:bg-[#202327] hover:bg-[#f8f9fa] dark:hover:bg-[#282c32] text-[#202124] dark:text-[#f1f3f4] text-sm font-medium inline-flex items-center justify-center gap-2.5 transition-colors disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#01875f]"
+                  >
+                    {loadingGoogle ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <GoogleIcon />
+                    )}
+                    <span>
+                      {mode === 'login' ? 'Đăng nhập với Google' : 'Đăng ký nhanh với Google'}
+                    </span>
+                  </button>
 
-              {/* Divider */}
-              <div className="my-5 flex items-center gap-3 text-xs text-[#5f6368] dark:text-[#9aa0a6]">
-                <span className="h-px flex-1 bg-[#e8eaed] dark:bg-[#2a2d32]" />
-                <span>hoặc bằng Email</span>
-                <span className="h-px flex-1 bg-[#e8eaed] dark:bg-[#2a2d32]" />
-              </div>
+                  {/* Divider */}
+                  <div className="my-5 flex items-center gap-3 text-xs text-[#5f6368] dark:text-[#9aa0a6]">
+                    <span className="h-px flex-1 bg-[#e8eaed] dark:bg-[#2a2d32]" />
+                    <span>hoặc bằng Email</span>
+                    <span className="h-px flex-1 bg-[#e8eaed] dark:bg-[#2a2d32]" />
+                  </div>
+                </>
+              )}
 
               {error && (
                 <div
