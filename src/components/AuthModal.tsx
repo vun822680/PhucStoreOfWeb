@@ -313,7 +313,7 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
                       disabled={isDisabled}
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="Ví dụ: Nguyễn Minh Phúc"
+                      placeholder="Ví dụ: Nguyễn Văn A"
                       className="w-full h-11 px-3.5 rounded-lg bg-[#f8f9fa] dark:bg-[#202327] border border-[#dadce0] dark:border-[#3c4043] text-sm text-[#202124] dark:text-[#f1f3f4] focus:border-[#01875f] dark:focus:border-[#00a876] focus:outline-none transition-colors disabled:opacity-60"
                     />
                   </div>
