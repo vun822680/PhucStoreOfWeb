@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Loader2, MailCheck, X } from 'lucide-react';
+import { Eye, EyeOff, Info, Loader2, MailCheck, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { StoreLogo } from './StoreLogo';
 
@@ -9,46 +9,42 @@ interface AuthModalProps {
   onClose: () => void;
 }
 
-function mapFirebaseAuthError(err: unknown): string {
-  const code = (err as { code?: string })?.code ?? '';
-  switch (code) {
-    case 'auth/popup-closed-by-user':
-      return 'Cửa sổ đăng nhập Google đã được đóng trước khi hoàn tất.';
-    case 'auth/cancelled-popup-request':
-      return 'Yêu cầu đăng nhập đang được xử lý, vui lòng thử lại.';
-    case 'auth/popup-blocked':
-      return 'Trình duyệt đã chặn cửa sổ bật lên. Hãy cho phép popup rồi thử lại.';
-    case 'auth/invalid-credential':
-    case 'auth/wrong-password':
-    case 'auth/user-not-found':
-      return 'Email hoặc mật khẩu chưa chính xác.';
-    case 'auth/email-already-in-use':
-      return 'Email này đã được đăng ký tài khoản. Vui lòng chuyển sang tab Đăng nhập.';
-    case 'auth/weak-password':
-      return 'Mật khẩu cần tối thiểu 6 ký tự.';
-    case 'auth/invalid-email':
-      return 'Định dạng email không hợp lệ.';
-    case 'auth/unauthorized-domain':
-      return `Tên miền (${typeof window !== 'undefined' ? window.location.hostname : ''}) chưa được cấp phép trực tiếp. Ứng dụng sẽ tự chuyển qua cầu nối đăng nhập auth-bridge.html.`;
-    case 'auth/bridge-closed':
-      return 'Cửa sổ cầu nối đăng nhập đã đóng. Nếu trang hiển thị 404 hoặc không phải trang xác thực, hãy chép tệp public/auth-bridge.html vào thư mục public/ của dự án web-hub (rồi triển khai lại web-hub).';
-    case 'auth/bridge-timeout':
-      return 'Hết thời gian chờ xác thực qua cầu nối. Vui lòng thử lại.';
-    case 'auth/bridge-invalid-url':
-      return 'Đường dẫn cầu nối đăng nhập (VITE_AUTH_BRIDGE_URL) chưa hợp lệ.';
-    case 'auth/bridge-failed':
-      return 'Không thể nhận phiên đăng nhập Google từ cầu nối. Vui lòng kiểm tra auth-bridge.html.';
-    case 'auth/operation-not-allowed':
-      return 'Phương thức đăng nhập này chưa được bật trong Firebase Console (Authentication > Sign-in method).';
-    case 'auth/too-many-requests':
-      return 'Bạn thao tác quá nhiều lần. Vui lòng đợi một lát rồi thử lại.';
-    case 'auth/network-request-failed':
-      return 'Lỗi kết nối mạng. Vui lòng kiểm tra Internet.';
-    default:
-      return code
-        ? `Không thể thực hiện xác thực (${code}). Vui lòng kiểm tra cấu hình Authentication trong Firebase Console.`
-        : 'Không thể thực hiện xác thực lúc này. Vui lòng thử lại.';
+function mapSupabaseAuthError(err: unknown): string {
+  const raw = err as { code?: string; message?: string };
+  const code = (raw?.code ?? '').toLowerCase();
+  const msg = (raw?.message ?? '').toLowerCase();
+
+  if (code === 'supabase/not-configured') {
+    return 'Chưa cấu hình biến môi trường VITE_SUPABASE_URL và VITE_SUPABASE_ANON_KEY cho dự án Supabase.';
   }
+  if (msg.includes('invalid login credentials') || code === 'invalid_credentials') {
+    return 'Email hoặc mật khẩu chưa chính xác.';
+  }
+  if (msg.includes('email not confirmed') || code === 'email_not_confirmed') {
+    return 'Email của bạn chưa được xác nhận. Hãy mở hộp thư và nhấn liên kết xác nhận.';
+  }
+  if (msg.includes('user already registered') || code === 'user_already_exists') {
+    return 'Email này đã được đăng ký tài khoản. Vui lòng chuyển sang tab Đăng nhập.';
+  }
+  if (msg.includes('password should be at least') || code === 'weak_password') {
+    return 'Mật khẩu cần tối thiểu 6 ký tự.';
+  }
+  if (msg.includes('invalid email') || msg.includes('unable to validate email')) {
+    return 'Định dạng email không hợp lệ.';
+  }
+  if (msg.includes('provider is not enabled') || msg.includes('unsupported provider')) {
+    return 'Đăng nhập Google chưa được bật trong Supabase Dashboard (Authentication > Providers > Google).';
+  }
+  if (msg.includes('rate limit') || msg.includes('too many requests') || code === 'over_email_send_rate_limit') {
+    return 'Bạn thao tác quá nhiều lần. Vui lòng đợi một lát rồi thử lại.';
+  }
+  if (msg.includes('failed to fetch') || msg.includes('network')) {
+    return 'Lỗi kết nối mạng tới Supabase. Vui lòng kiểm tra Internet và địa chỉ VITE_SUPABASE_URL.';
+  }
+
+  return raw?.message
+    ? `Không thể xác thực: ${raw.message}`
+    : 'Không thể thực hiện xác thực lúc này. Vui lòng thử lại.';
 }
 
 function GoogleIcon() {
@@ -75,7 +71,7 @@ function GoogleIcon() {
 }
 
 export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalProps) {
-  const { signInWithGoogle, signInWithEmail, signUpWithEmail } = useAuth();
+  const { isConfigured, signInWithGoogle, signInWithEmail, signUpWithEmail } = useAuth();
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -103,16 +99,15 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
   if (!isOpen) return null;
 
   const isBusy = loadingGoogle || loadingSubmit;
+  const isDisabled = isBusy || !isConfigured;
 
   const handleGoogle = async () => {
     setError(null);
     setLoadingGoogle(true);
     try {
       await signInWithGoogle();
-      onClose();
     } catch (err) {
-      setError(mapFirebaseAuthError(err));
-    } finally {
+      setError(mapSupabaseAuthError(err));
       setLoadingGoogle(false);
     }
   };
@@ -143,11 +138,15 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
         await signInWithEmail(email, password);
         onClose();
       } else {
-        await signUpWithEmail(displayName.trim(), email, password);
-        setSignupNotice(true);
+        const result = await signUpWithEmail(displayName.trim(), email, password);
+        if (result.needsEmailVerification) {
+          setSignupNotice(true);
+        } else {
+          onClose();
+        }
       }
     } catch (err) {
-      setError(mapFirebaseAuthError(err));
+      setError(mapSupabaseAuthError(err));
     } finally {
       setLoadingSubmit(false);
     }
@@ -216,6 +215,17 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
                 Đồng bộ ứng dụng yêu thích trong hệ sinh thái PhucStoreOfWeb.
               </p>
 
+              {!isConfigured && (
+                <div className="mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-900/60 flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
+                  <Info className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    Ứng dụng đã chuyển sang <strong>Supabase</strong>. Vui lòng thiết lập biến môi
+                    trường <code>VITE_SUPABASE_URL</code> và <code>VITE_SUPABASE_ANON_KEY</code>{' '}
+                    cùng chạy <code>supabase/schema.sql</code> để kích hoạt đăng nhập.
+                  </span>
+                </div>
+              )}
+
               {/* Mode switch tabs */}
               <div className="grid grid-cols-2 p-1 rounded-xl bg-[#f1f3f4] dark:bg-[#24272c] gap-1 mb-5">
                 <button
@@ -252,7 +262,7 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
               <button
                 type="button"
                 onClick={handleGoogle}
-                disabled={isBusy}
+                disabled={isDisabled}
                 className="w-full h-11 px-4 rounded-lg border border-[#dadce0] dark:border-[#3c4043] bg-white dark:bg-[#202327] hover:bg-[#f8f9fa] dark:hover:bg-[#282c32] text-[#202124] dark:text-[#f1f3f4] text-sm font-medium inline-flex items-center justify-center gap-2.5 transition-colors disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#01875f]"
               >
                 {loadingGoogle ? (
@@ -295,10 +305,11 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
                       type="text"
                       required
                       maxLength={80}
+                      disabled={isDisabled}
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder="Ví dụ: Nguyễn Minh Phúc"
-                      className="w-full h-11 px-3.5 rounded-lg bg-[#f8f9fa] dark:bg-[#202327] border border-[#dadce0] dark:border-[#3c4043] text-sm text-[#202124] dark:text-[#f1f3f4] focus:border-[#01875f] dark:focus:border-[#00a876] focus:outline-none transition-colors"
+                      className="w-full h-11 px-3.5 rounded-lg bg-[#f8f9fa] dark:bg-[#202327] border border-[#dadce0] dark:border-[#3c4043] text-sm text-[#202124] dark:text-[#f1f3f4] focus:border-[#01875f] dark:focus:border-[#00a876] focus:outline-none transition-colors disabled:opacity-60"
                     />
                   </div>
                 )}
@@ -316,10 +327,11 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
                     required
                     maxLength={160}
                     autoComplete="email"
+                    disabled={isDisabled}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="ban@example.com"
-                    className="w-full h-11 px-3.5 rounded-lg bg-[#f8f9fa] dark:bg-[#202327] border border-[#dadce0] dark:border-[#3c4043] text-sm text-[#202124] dark:text-[#f1f3f4] focus:border-[#01875f] dark:focus:border-[#00a876] focus:outline-none transition-colors"
+                    className="w-full h-11 px-3.5 rounded-lg bg-[#f8f9fa] dark:bg-[#202327] border border-[#dadce0] dark:border-[#3c4043] text-sm text-[#202124] dark:text-[#f1f3f4] focus:border-[#01875f] dark:focus:border-[#00a876] focus:outline-none transition-colors disabled:opacity-60"
                   />
                 </div>
 
@@ -337,10 +349,11 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
                       required
                       minLength={6}
                       autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      disabled={isDisabled}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Tối thiểu 6 ký tự"
-                      className="w-full h-11 pl-3.5 pr-11 rounded-lg bg-[#f8f9fa] dark:bg-[#202327] border border-[#dadce0] dark:border-[#3c4043] text-sm text-[#202124] dark:text-[#f1f3f4] focus:border-[#01875f] dark:focus:border-[#00a876] focus:outline-none transition-colors"
+                      className="w-full h-11 pl-3.5 pr-11 rounded-lg bg-[#f8f9fa] dark:bg-[#202327] border border-[#dadce0] dark:border-[#3c4043] text-sm text-[#202124] dark:text-[#f1f3f4] focus:border-[#01875f] dark:focus:border-[#00a876] focus:outline-none transition-colors disabled:opacity-60"
                     />
                     <button
                       type="button"
@@ -367,17 +380,18 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
                       required
                       minLength={6}
                       autoComplete="new-password"
+                      disabled={isDisabled}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Nhập lại mật khẩu"
-                      className="w-full h-11 px-3.5 rounded-lg bg-[#f8f9fa] dark:bg-[#202327] border border-[#dadce0] dark:border-[#3c4043] text-sm text-[#202124] dark:text-[#f1f3f4] focus:border-[#01875f] dark:focus:border-[#00a876] focus:outline-none transition-colors"
+                      className="w-full h-11 px-3.5 rounded-lg bg-[#f8f9fa] dark:bg-[#202327] border border-[#dadce0] dark:border-[#3c4043] text-sm text-[#202124] dark:text-[#f1f3f4] focus:border-[#01875f] dark:focus:border-[#00a876] focus:outline-none transition-colors disabled:opacity-60"
                     />
                   </div>
                 )}
 
                 <button
                   type="submit"
-                  disabled={isBusy}
+                  disabled={isDisabled}
                   className="w-full h-11 mt-1 rounded-lg bg-[#01875f] hover:bg-[#01704f] dark:bg-[#00a876] dark:hover:bg-[#009166] text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#01875f]"
                 >
                   {loadingSubmit && <Loader2 className="w-4 h-4 animate-spin" />}
