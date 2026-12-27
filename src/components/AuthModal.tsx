@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Eye, EyeOff, Info, Loader2, MailCheck, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { StoreLogo } from './StoreLogo';
@@ -35,7 +35,13 @@ function mapSupabaseAuthError(err: unknown): string {
   if (msg.includes('provider is not enabled') || msg.includes('unsupported provider')) {
     return 'Đăng nhập Google chưa được bật trong Supabase Dashboard (Authentication > Providers > Google).';
   }
-  if (msg.includes('rate limit') || msg.includes('too many requests') || code === 'over_email_send_rate_limit') {
+  if (
+    msg.includes('email rate limit') ||
+    code === 'over_email_send_rate_limit'
+  ) {
+    return 'Supabase giới hạn số email xác nhận gửi mỗi giờ trên gói miễn phí. Hãy thử lại sau, hoặc tắt "Confirm email" trong Supabase → Authentication → Sign In / Providers → Email để đăng ký vào luôn.';
+  }
+  if (msg.includes('rate limit') || msg.includes('too many requests')) {
     return 'Bạn thao tác quá nhiều lần. Vui lòng đợi một lát rồi thử lại.';
   }
   if (msg.includes('failed to fetch') || msg.includes('network')) {
@@ -83,6 +89,7 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
   const [loadingSubmit, setLoadingSubmit] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signupNotice, setSignupNotice] = useState(false);
+  const backdropMouseDownRef = useRef(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -159,7 +166,15 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      onClick={onClose}
+      onMouseDown={(e) => {
+        backdropMouseDownRef.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        if (backdropMouseDownRef.current && e.target === e.currentTarget) {
+          onClose();
+        }
+        backdropMouseDownRef.current = false;
+      }}
     >
       <div
         className="w-full sm:max-w-[420px] rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#1a1c1f] border border-[#e8eaed] dark:border-[#2a2d32] shadow-2xl overflow-hidden animate-scale-in max-h-[92vh] flex flex-col"
