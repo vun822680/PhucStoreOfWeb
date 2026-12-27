@@ -52,6 +52,7 @@ interface AuthContextValue {
     password: string
   ) => Promise<SignUpResult>;
   resendVerification: () => Promise<void>;
+  updateDisplayName: (nextName: string) => Promise<void>;
   logout: () => Promise<void>;
   toggleFavorite: (appId: string) => Promise<void>;
 }
@@ -253,14 +254,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   }, [googleEnabled]);
 
-  const signInWithEmail = useCallback(async (email: string, password: string) => {
-    if (!supabase) throw createNotConfiguredError();
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    if (error) throw error;
-  }, []);
+  const signInWithEmail = useCallback(
+    async (email: string, password: string) => {
+      if (!supabase) throw createNotConfiguredError();
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) throw error;
+      if (data.user) {
+        const mapped = mapSupabaseUser(data.user);
+        setUser(mapped);
+        setAuthReady(true);
+        void syncUserProfile(mapped);
+      }
+    },
+    [syncUserProfile]
+  );
 
   const signUpWithEmail = useCallback(
     async (displayName: string, email: string, password: string): Promise<SignUpResult> => {
@@ -279,11 +289,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       if (error) throw error;
 
+      if (data.session?.user) {
+        const mapped = mapSupabaseUser(data.session.user);
+        setUser(mapped);
+        setAuthReady(true);
+        void syncUserProfile(mapped);
+      }
+
       return {
         needsEmailVerification: !data.session,
       };
     },
-    []
+    [syncUserProfile]
   );
 
   const resendVerification = useCallback(async () => {
@@ -297,6 +314,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     if (error) throw error;
   }, [user]);
+
+  const updateDisplayName = useCallback(
+    async (nextName: string) => {
+      if (!supabase || !user) return;
+      const cleanName = sanitizeDisplayName(nextName, user.email);
+      const { error: authErr } = await supabase.auth.updateUser({
+        data: { display_name: cleanName, full_name: cleanName },
+      });
+      if (authErr) throw authErr;
+
+      const { error: profileErr } = await supabase.from('profiles').upsert({
+        id: user.uid,
+        display_name: cleanName,
+        email: profile?.email ?? user.email,
+        avatar_url: profile?.photoURL ?? user.photoURL ?? null,
+        favorite_app_ids: favoriteAppIds,
+      });
+      if (profileErr) throw profileErr;
+
+      setUser((prev) => (prev ? { ...prev, displayName: cleanName } : prev));
+      setProfile((prev) =>
+        prev
+          ? { ...prev, displayName: cleanName }
+          : {
+              uid: user.uid,
+              displayName: cleanName,
+              email: user.email,
+              photoURL: user.photoURL,
+              favoriteAppIds,
+            }
+      );
+    },
+    [favoriteAppIds, profile, user]
+  );
 
   const logout = useCallback(async () => {
     if (!supabase) return;
@@ -345,6 +396,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithEmail,
       signUpWithEmail,
       resendVerification,
+      updateDisplayName,
       logout,
       toggleFavorite,
     }),
@@ -358,6 +410,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithEmail,
       signUpWithEmail,
       resendVerification,
+      updateDisplayName,
       logout,
       toggleFavorite,
     ]

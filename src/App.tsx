@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bookmark, Search, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpDown, Bookmark, Search, X } from 'lucide-react';
 import appsData from './data/apps.json';
 import type { AppCategory, AppItem } from './types/app';
 import { useAuth } from './contexts/AuthContext';
+import { useAppUpdate } from './hooks/useAppUpdate';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { Header } from './components/Header';
 import { FeaturedSpotlight } from './components/FeaturedSpotlight';
@@ -11,10 +12,20 @@ import { AppDetailView } from './components/AppDetailView';
 import { AboutStoreSection } from './components/AboutStoreSection';
 import { DownloadModal } from './components/DownloadModal';
 import { UpdateCheckModal } from './components/UpdateCheckModal';
+import { UpdateBanner } from './components/UpdateBanner';
 import { FullscreenAppViewer } from './components/FullscreenAppViewer';
 import { AuthModal } from './components/AuthModal';
 import { PWAInstallModal } from './components/PWAInstallModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { Toast, type ToastMessage } from './components/Toast';
+
+type SortOption = 'default' | 'updated' | 'name';
+
+function parseDateVi(dateStr: string): number {
+  const parts = dateStr.split('/').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return 0;
+  return new Date(parts[2], parts[1] - 1, parts[0]).getTime();
+}
 
 const APPS = appsData as AppItem[];
 
@@ -45,23 +56,50 @@ function getAppIdFromHash(): string | null {
 }
 
 export default function App() {
-  const { favoriteAppIds } = useAuth();
+  const { favoriteAppIds, toggleFavorite } = useAuth();
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const {
+    hasUpdate,
+    showUpdateBanner,
+    isChecking: isCheckingUpdates,
+    lastChecked,
+    checkForUpdate,
+    applyUpdate,
+    dismissBanner,
+  } = useAppUpdate();
 
   const [isDark, setIsDark] = useState<boolean>(getInitialTheme);
   const [activeCategory, setActiveCategory] = useState<AppCategory>('Tất cả');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [sortBy, setSortBy] = useState<SortOption>('default');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedAppId, setSelectedAppId] = useState<string | null>(getAppIdFromHash);
   const [downloadApp, setDownloadApp] = useState<AppItem | null>(null);
   const [fullscreenApp, setFullscreenApp] = useState<AppItem | null>(null);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
-  const [isCheckingUpdates, setIsCheckingUpdates] = useState(false);
-  const [lastChecked, setLastChecked] = useState<string | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
   const [pwaModalOpen, setPwaModalOpen] = useState(false);
-  const updateTimerRef = useRef<number | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = useCallback((text: string, tone: 'success' | 'info' = 'success') => {
+    setToast({ id: Date.now(), text, tone });
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+    }, 2600);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   // Sync Tailwind dark mode class and persist choice
   useEffect(() => {
@@ -86,15 +124,6 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Cleanup timer on unmount
-  useEffect(() => {
-    return () => {
-      if (updateTimerRef.current !== null) {
-        window.clearTimeout(updateTimerRef.current);
-      }
-    };
-  }, []);
-
   const selectedApp = useMemo(
     () => (selectedAppId ? APPS.find((a) => a.id === selectedAppId) ?? null : null),
     [selectedAppId]
@@ -104,7 +133,7 @@ export default function App() {
 
   const filteredApps = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return APPS.filter((app) => {
+    const list = APPS.filter((app) => {
       if (onlyFavorites && !favoriteAppIds.includes(app.id)) return false;
       const matchesCategory = activeCategory === 'Tất cả' || app.category === activeCategory;
       if (!matchesCategory) return false;
@@ -122,7 +151,26 @@ export default function App() {
         .toLowerCase();
       return haystack.includes(query);
     });
-  }, [activeCategory, searchQuery, onlyFavorites, favoriteAppIds]);
+    if (sortBy === 'updated') {
+      return [...list].sort((a, b) => parseDateVi(b.updatedAt) - parseDateVi(a.updatedAt));
+    }
+    if (sortBy === 'name') {
+      return [...list].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+    }
+    return list;
+  }, [activeCategory, searchQuery, onlyFavorites, favoriteAppIds, sortBy]);
+
+  const handleToggleSaveApp = useCallback(
+    (app: AppItem) => {
+      const nextSaved = !favoriteAppIds.includes(app.id);
+      void toggleFavorite(app.id);
+      showToast(
+        nextSaved ? `Đã lưu ${app.name} vào yêu thích` : `Đã bỏ lưu ${app.name}`,
+        nextSaved ? 'success' : 'info'
+      );
+    },
+    [favoriteAppIds, showToast, toggleFavorite]
+  );
 
   const otherApps = useMemo(
     () => (selectedApp ? APPS.filter((a) => a.id !== selectedApp.id) : []),
@@ -184,21 +232,7 @@ export default function App() {
 
   const handleCheckUpdates = () => {
     setIsUpdateModalOpen(true);
-    setIsCheckingUpdates(true);
-    if (updateTimerRef.current !== null) {
-      window.clearTimeout(updateTimerRef.current);
-    }
-    updateTimerRef.current = window.setTimeout(() => {
-      const now = new Date();
-      setLastChecked(
-        now.toLocaleTimeString('vi-VN', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        })
-      );
-      setIsCheckingUpdates(false);
-    }, 950);
+    void checkForUpdate();
   };
 
   const isFiltering = onlyFavorites || activeCategory !== 'Tất cả' || searchQuery.trim().length > 0;
@@ -222,9 +256,11 @@ export default function App() {
         onOpenStoreInstall={() => void handleOpenStoreInstall()}
         onOpenAuth={handleOpenAuth}
         onFilterFavorites={handleFilterFavorites}
+        onNotify={showToast}
         isDark={isDark}
         onToggleTheme={() => setIsDark((prev) => !prev)}
         isCheckingUpdates={isCheckingUpdates}
+        hasUpdate={hasUpdate}
         showSearchInHeader={true}
         isInstalled={isInstalled}
       />
@@ -238,6 +274,7 @@ export default function App() {
             onSelectApp={handleSelectApp}
             onOpenDownload={(app) => setDownloadApp(app)}
             onLaunchFullscreen={(app) => setFullscreenApp(app)}
+            onNotify={showToast}
           />
         ) : (
           <div className="animate-fade-in">
@@ -354,19 +391,41 @@ export default function App() {
                   )}
                 </div>
 
-                {isFiltering && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOnlyFavorites(false);
-                      setActiveCategory('Tất cả');
-                      setSearchQuery('');
-                    }}
-                    className="text-xs sm:text-[13px] font-medium text-[#01875f] dark:text-[#34d399] hover:underline whitespace-nowrap shrink-0"
-                  >
-                    Xóa bộ lọc
-                  </button>
-                )}
+                <div className="flex items-center gap-2 shrink-0">
+                  {isFiltering && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOnlyFavorites(false);
+                        setActiveCategory('Tất cả');
+                        setSearchQuery('');
+                      }}
+                      className="text-xs sm:text-[13px] font-medium text-[#01875f] dark:text-[#34d399] hover:underline whitespace-nowrap shrink-0"
+                    >
+                      Xóa bộ lọc
+                    </button>
+                  )}
+
+                  <label className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-[#e8eaed] dark:border-[#2a2d32] bg-[#f8f9fa] dark:bg-[#1a1c1f] text-xs text-[#5f6368] dark:text-[#9aa0a6]">
+                    <ArrowUpDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value as SortOption)}
+                      aria-label="Sắp xếp danh sách ứng dụng"
+                      className="bg-transparent text-[#202124] dark:text-[#f1f3f4] font-medium focus:outline-none cursor-pointer"
+                    >
+                      <option value="default" className="bg-white dark:bg-[#1a1c1f]">
+                        Mặc định
+                      </option>
+                      <option value="updated" className="bg-white dark:bg-[#1a1c1f]">
+                        Mới cập nhật
+                      </option>
+                      <option value="name" className="bg-white dark:bg-[#1a1c1f]">
+                        Tên A → Z
+                      </option>
+                    </select>
+                  </label>
+                </div>
               </div>
 
               {filteredApps.length > 0 ? (
@@ -375,6 +434,8 @@ export default function App() {
                     <AppCard
                       key={app.id}
                       app={app}
+                      isSaved={favoriteAppIds.includes(app.id)}
+                      onToggleSave={handleToggleSaveApp}
                       onSelect={handleSelectApp}
                       onQuickOpen={(item) => setFullscreenApp(item)}
                       onDownload={(item) => setDownloadApp(item)}
@@ -471,10 +532,19 @@ export default function App() {
       <UpdateCheckModal
         isOpen={isUpdateModalOpen}
         isChecking={isCheckingUpdates}
+        hasUpdate={hasUpdate}
         lastChecked={lastChecked}
         apps={APPS}
-        onRecheck={handleCheckUpdates}
+        onRecheck={() => void checkForUpdate()}
+        onApplyUpdate={() => void applyUpdate()}
         onClose={() => setIsUpdateModalOpen(false)}
+      />
+
+      {/* Live App Update Notification Banner */}
+      <UpdateBanner
+        visible={showUpdateBanner}
+        onUpdate={() => void applyUpdate()}
+        onDismiss={dismissBanner}
       />
 
       {/* Fullscreen Embedded Web App Viewer */}
@@ -484,6 +554,9 @@ export default function App() {
 
       {/* Offline Connectivity Indicator */}
       <OfflineIndicator />
+
+      {/* Action Feedback Toast */}
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );
 }

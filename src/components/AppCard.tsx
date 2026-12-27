@@ -1,15 +1,24 @@
-import { ChevronRight, Download } from 'lucide-react';
+import { Bookmark, ChevronRight, Download } from 'lucide-react';
 import type { AppItem } from '../types/app';
 import { AppIcon } from './AppIcon';
 
 interface AppCardProps {
   app: AppItem;
+  isSaved: boolean;
+  onToggleSave: (app: AppItem) => void;
   onSelect: (app: AppItem) => void;
   onQuickOpen: (app: AppItem) => void;
   onDownload: (app: AppItem) => void;
 }
 
-export function AppCard({ app, onSelect, onQuickOpen, onDownload }: AppCardProps) {
+export function AppCard({
+  app,
+  isSaved,
+  onToggleSave,
+  onSelect,
+  onQuickOpen,
+  onDownload,
+}: AppCardProps) {
   return (
     <article
       className="group relative flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1a1c1f] border border-[#e8eaed] dark:border-[#2a2d32] hover:bg-[#f8f9fa] dark:hover:bg-[#212428] hover:border-[#dadce0] dark:hover:border-[#3c4043] transition-all duration-150 cursor-pointer"
@@ -42,15 +51,34 @@ export function AppCard({ app, onSelect, onQuickOpen, onDownload }: AppCardProps
                 <span className="mx-1.5" aria-hidden="true">·</span>
                 v{app.version}
                 <span className="mx-1.5" aria-hidden="true">·</span>
-                {app.developer}
+                {app.updatedAt}
               </p>
             </div>
           </div>
 
-          <ChevronRight
-            className="w-4 h-4 text-[#9aa0a6] dark:text-[#6b7280] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleSave(app);
+              }}
+              aria-pressed={isSaved}
+              aria-label={isSaved ? `Bỏ lưu ${app.name}` : `Lưu ${app.name}`}
+              title={isSaved ? 'Đã lưu' : 'Lưu ứng dụng'}
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#01875f] ${
+                isSaved
+                  ? 'text-[#01875f] dark:text-[#34d399] bg-[#e6f4ea] dark:bg-[#0d3126]'
+                  : 'text-[#9aa0a6] dark:text-[#6b7280] hover:text-[#202124] dark:hover:text-[#f1f3f4] hover:bg-[#f1f3f4] dark:hover:bg-[#2a2d32]'
+              }`}
+            >
+              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} aria-hidden="true" />
+            </button>
+            <ChevronRight
+              className="w-4 h-4 text-[#9aa0a6] dark:text-[#6b7280] shrink-0 transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </div>
         </div>
 
         <p className="text-[13.5px] leading-relaxed text-[#3c4043] dark:text-[#c7ccd2] line-clamp-2 mb-4">

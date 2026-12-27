@@ -189,20 +189,34 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }: AuthModalP
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-[#202124] dark:text-[#f1f3f4]">
-                  Tạo tài khoản thành công
+                  Chờ xác nhận email để đăng nhập
                 </h2>
                 <p className="mt-2 text-sm text-[#5f6368] dark:text-[#9aa0a6] leading-relaxed">
-                  Chúng tôi đã gửi liên kết xác nhận đến <strong>{email}</strong>. Hãy mở email để
-                  xác nhận nhằm đồng bộ danh sách ứng dụng yêu thích trên mọi thiết bị.
+                  Tài khoản <strong>{email}</strong> đã được tạo. Hãy mở hộp thư (kể cả mục Spam) và
+                  nhấn liên kết xác nhận — sau đó quay lại đăng nhập để góc trên chuyển sang tài
+                  khoản của bạn.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-full h-11 rounded-lg bg-[#01875f] hover:bg-[#01704f] dark:bg-[#00a876] dark:hover:bg-[#009166] text-white text-sm font-medium transition-colors"
-              >
-                Vào PhucStoreOfWeb
-              </button>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSignupNotice(false);
+                    setMode('login');
+                    setError(null);
+                  }}
+                  className="w-full h-11 rounded-lg bg-[#01875f] hover:bg-[#01704f] dark:bg-[#00a876] dark:hover:bg-[#009166] text-white text-sm font-medium transition-colors"
+                >
+                  Đã xác nhận xong — Đăng nhập ngay
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full h-10 rounded-lg border border-[#dadce0] dark:border-[#3c4043] text-[#3c4043] dark:text-[#e8eaed] hover:bg-[#f1f3f4] dark:hover:bg-[#2a2d32] text-sm font-medium transition-colors"
+                >
+                  Để sau
+                </button>
+              </div>
             </div>
           ) : (
             <>

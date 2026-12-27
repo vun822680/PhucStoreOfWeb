@@ -1,0 +1,15 @@
+{
+  "id": "phuc-store-of-web",
+  "name": "PhucStoreOfWeb",
+  "version": "1.0.0",
+  "updatedAt": "27/12/2026",
+  "webUrl": "https://phucstoreofweb.vun822680-5e9.workers.dev/",
+  "exeUrl": "",
+  "exePortableUrl": "",
+  "apkUrl": "",
+  "sizeBreakdown": {
+    "web": "1.4 MB",
+    "pc": "5 MB",
+    "apk": "4 MB"
+  }
+}

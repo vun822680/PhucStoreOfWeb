@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Download, Info, Moon, RefreshCw, Search, Sun, X } from 'lucide-react';
 import { StoreLogo } from './StoreLogo';
 import { UserMenu } from './UserMenu';
@@ -11,9 +12,11 @@ interface HeaderProps {
   onOpenStoreInstall: () => void;
   onOpenAuth: (mode: 'login' | 'signup') => void;
   onFilterFavorites: () => void;
+  onNotify?: (text: string, tone?: 'success' | 'info') => void;
   isDark: boolean;
   onToggleTheme: () => void;
   isCheckingUpdates: boolean;
+  hasUpdate: boolean;
   showSearchInHeader: boolean;
   isInstalled: boolean;
 }
@@ -27,12 +30,37 @@ export function Header({
   onOpenStoreInstall,
   onOpenAuth,
   onFilterFavorites,
+  onNotify,
   isDark,
   onToggleTheme,
   isCheckingUpdates,
+  hasUpdate,
   showSearchInHeader,
   isInstalled,
 }: HeaderProps) {
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    function handleShortcut(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      const isInputFocused =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        target?.isContentEditable;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (e.key === '/' && !isInputFocused) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    }
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
+
   return (
     <header className="sticky top-0 z-40 h-16 bg-white/95 dark:bg-[#131416]/95 backdrop-blur-md border-b border-[#e8eaed] dark:border-[#2a2d32] transition-colors">
       <div className="max-w-[1280px] mx-auto h-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-5">
@@ -62,14 +90,15 @@ export function Header({
               aria-hidden="true"
             />
             <input
+              ref={searchInputRef}
               type="search"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Tìm ứng dụng, công cụ, lập trình..."
-              className="w-full h-10 pl-11 pr-10 rounded-full bg-[#f1f3f4] dark:bg-[#1e2023] text-sm text-[#202124] dark:text-[#f1f3f4] placeholder:text-[#5f6368] dark:placeholder:text-[#9aa0a6] border border-transparent focus:border-[#01875f] dark:focus:border-[#00a876] focus:bg-white dark:focus:bg-[#1a1c1f] focus:outline-none transition-colors"
+              className="w-full h-10 pl-11 pr-16 rounded-full bg-[#f1f3f4] dark:bg-[#1e2023] text-sm text-[#202124] dark:text-[#f1f3f4] placeholder:text-[#5f6368] dark:placeholder:text-[#9aa0a6] border border-transparent focus:border-[#01875f] dark:focus:border-[#00a876] focus:bg-white dark:focus:bg-[#1a1c1f] focus:outline-none transition-colors"
               aria-label="Tìm kiếm ứng dụng"
             />
-            {searchQuery && (
+            {searchQuery ? (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
@@ -78,6 +107,10 @@ export function Header({
               >
                 <X className="w-3.5 h-3.5" />
               </button>
+            ) : (
+              <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-[#5f6368] dark:text-[#9aa0a6] bg-white/80 dark:bg-[#2a2d32] border border-[#dadce0] dark:border-[#3c4043] rounded absolute right-3 pointer-events-none">
+                Ctrl K
+              </kbd>
             )}
           </div>
         ) : (
@@ -112,14 +145,20 @@ export function Header({
           <button
             type="button"
             onClick={onCheckUpdates}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full inline-flex items-center justify-center text-[#3c4043] dark:text-[#e8eaed] hover:bg-[#f1f3f4] dark:hover:bg-[#1e2023] active:scale-[0.98] transition-all shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#01875f]"
-            aria-label="Kiểm tra cập nhật hệ thống"
-            title="Kiểm tra cập nhật"
+            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full inline-flex items-center justify-center text-[#3c4043] dark:text-[#e8eaed] hover:bg-[#f1f3f4] dark:hover:bg-[#1e2023] active:scale-[0.98] transition-all shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#01875f]"
+            aria-label={hasUpdate ? 'Có bản cập nhật mới — nhấn để cập nhật' : 'Kiểm tra cập nhật hệ thống'}
+            title={hasUpdate ? 'Có bản cập nhật mới!' : 'Kiểm tra cập nhật'}
           >
             <RefreshCw
               className={`w-[18px] h-[18px] text-[#01875f] dark:text-[#00a876] ${isCheckingUpdates ? 'animate-spin' : ''}`}
               aria-hidden="true"
             />
+            {hasUpdate && (
+              <span
+                aria-hidden="true"
+                className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-[#131416]"
+              />
+            )}
           </button>
 
           <button
@@ -136,6 +175,7 @@ export function Header({
             onOpenAuth={onOpenAuth}
             onOpenStoreInstall={onOpenStoreInstall}
             onFilterFavorites={onFilterFavorites}
+            onNotify={onNotify}
             isInstalled={isInstalled}
           />
         </div>

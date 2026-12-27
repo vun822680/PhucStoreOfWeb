@@ -9,6 +9,7 @@ import {
   Download,
   ExternalLink,
   Maximize2,
+  Share2,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ interface AppDetailViewProps {
   onSelectApp: (app: AppItem) => void;
   onOpenDownload: (app: AppItem) => void;
   onLaunchFullscreen: (app: AppItem) => void;
+  onNotify?: (text: string, tone?: 'success' | 'info') => void;
 }
 
 export function AppDetailView({
@@ -33,9 +35,32 @@ export function AppDetailView({
   onSelectApp,
   onOpenDownload,
   onLaunchFullscreen,
+  onNotify,
 }: AppDetailViewProps) {
   const { favoriteAppIds, toggleFavorite } = useAuth();
   const isSaved = favoriteAppIds.includes(app.id);
+
+  const handleShare = async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}#app/${encodeURIComponent(app.id)}`;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `${app.name} — PhucStoreOfWeb`,
+          text: app.shortDescription,
+          url: shareUrl,
+        });
+        return;
+      } catch (err) {
+        if ((err as { name?: string })?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      onNotify?.(`Đã sao chép liên kết ${app.name}`);
+    } catch {
+      onNotify?.('Không thể sao chép liên kết lúc này', 'info');
+    }
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -252,7 +277,14 @@ export function AppDetailView({
 
             <button
               type="button"
-              onClick={() => void toggleFavorite(app.id)}
+              onClick={() => {
+                const nextSaved = !isSaved;
+                void toggleFavorite(app.id);
+                onNotify?.(
+                  nextSaved ? `Đã lưu ${app.name} vào yêu thích` : `Đã bỏ lưu ${app.name}`,
+                  nextSaved ? 'success' : 'info'
+                );
+              }}
               className={`h-11 px-4 rounded-lg border text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#01875f] ${
                 isSaved
                   ? 'border-[#01875f]/40 dark:border-[#00a876]/50 bg-[#e6f4ea]/70 dark:bg-[#0d3126]/65 text-[#016a4a] dark:text-[#6ee7b7]'
@@ -262,6 +294,16 @@ export function AppDetailView({
             >
               <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} aria-hidden="true" />
               <span>{isSaved ? 'Đã lưu' : 'Lưu'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleShare()}
+              className="h-11 px-3.5 rounded-lg border border-[#dadce0] dark:border-[#3c4043] bg-white dark:bg-[#1a1c1f] text-[#5f6368] dark:text-[#9aa0a6] hover:text-[#202124] dark:hover:text-[#f1f3f4] hover:bg-[#f1f3f4] dark:hover:bg-[#1e2023] text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#01875f]"
+              aria-label={`Chia sẻ ${app.name}`}
+            >
+              <Share2 className="w-4 h-4" aria-hidden="true" />
+              <span>Chia sẻ</span>
             </button>
 
             <a

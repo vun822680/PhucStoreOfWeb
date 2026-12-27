@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowRight, Download, ExternalLink } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight, Download, ExternalLink } from 'lucide-react';
 import type { AppItem } from '../types/app';
 import { AppIcon } from './AppIcon';
 
@@ -10,6 +10,8 @@ interface FeaturedSpotlightProps {
   onLaunchFullscreen: (app: AppItem) => void;
 }
 
+const AUTO_ROTATE_MS = 6500;
+
 export function FeaturedSpotlight({
   apps,
   onSelectApp,
@@ -17,14 +19,38 @@ export function FeaturedSpotlight({
   onLaunchFullscreen,
 }: FeaturedSpotlightProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [imageErrorMap, setImageErrorMap] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (apps.length <= 1 || isPaused) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % apps.length);
+    }, AUTO_ROTATE_MS);
+    return () => window.clearInterval(timer);
+  }, [apps.length, isPaused]);
 
   if (apps.length === 0) return null;
   const activeApp = apps[activeIndex] ?? apps[0];
   const hasImageError = imageErrorMap[activeApp.id];
 
+  const handlePrev = () => {
+    setActiveIndex((prev) => (prev - 1 + apps.length) % apps.length);
+  };
+
+  const handleNext = () => {
+    setActiveIndex((prev) => (prev + 1) % apps.length);
+  };
+
   return (
-    <section aria-labelledby="featured-heading" className="mb-10">
+    <section
+      aria-labelledby="featured-heading"
+      className="mb-10"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
+    >
       <div className="flex items-end justify-between gap-4 mb-4">
         <h2
           id="featured-heading"
@@ -32,9 +58,31 @@ export function FeaturedSpotlight({
         >
           Ứng dụng nổi bật
         </h2>
-        <span className="text-xs sm:text-[13px] text-[#5f6368] dark:text-[#9aa0a6] tabular-nums whitespace-nowrap shrink-0">
-          {apps.length} ứng dụng sẵn sàng
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="hidden sm:inline text-xs sm:text-[13px] text-[#5f6368] dark:text-[#9aa0a6] tabular-nums whitespace-nowrap">
+            {activeIndex + 1} / {apps.length} · {apps.length} ứng dụng sẵn sàng
+          </span>
+          {apps.length > 1 && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handlePrev}
+                className="w-8 h-8 rounded-full border border-[#e8eaed] dark:border-[#2a2d32] bg-white dark:bg-[#1a1c1f] hover:bg-[#f1f3f4] dark:hover:bg-[#2a2d32] text-[#3c4043] dark:text-[#e8eaed] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#01875f]"
+                aria-label="Ứng dụng nổi bật trước"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                className="w-8 h-8 rounded-full border border-[#e8eaed] dark:border-[#2a2d32] bg-white dark:bg-[#1a1c1f] hover:bg-[#f1f3f4] dark:hover:bg-[#2a2d32] text-[#3c4043] dark:text-[#e8eaed] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#01875f]"
+                aria-label="Ứng dụng nổi bật tiếp theo"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Main Spotlight Card */}
