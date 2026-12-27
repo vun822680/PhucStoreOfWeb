@@ -141,31 +141,53 @@ export function DownloadModal({ app, onClose }: DownloadModalProps) {
                       </div>
                       <div className="text-xs text-[#5f6368] dark:text-[#9aa0a6] tabular-nums">
                         Dung lượng dự kiến {app.sizeBreakdown.pc}
-                        {!app.exeUrl && ' · Sắp có bản PC'}
+                        {!app.exeUrl && !app.exePortableUrl && ' · Sắp có bản PC'}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {app.exeUrl ? (
-                  <a
-                    href={app.exeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full h-10 rounded-lg bg-[#01875f] hover:bg-[#01704f] dark:bg-[#00a876] dark:hover:bg-[#009166] text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Tải bản Windows (.exe)</span>
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full h-10 rounded-lg bg-[#e8eaed] dark:bg-[#2c3036] text-[#5f6368] dark:text-[#9aa0a6] text-sm font-medium inline-flex items-center justify-center gap-2 cursor-not-allowed"
-                  >
-                    <span>Đang cập nhật bản cài đặt</span>
-                  </button>
-                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {app.exeUrl ? (
+                    <a
+                      href={app.exeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full h-10 px-3 rounded-lg bg-[#01875f] hover:bg-[#01704f] dark:bg-[#00a876] dark:hover:bg-[#009166] text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                    >
+                      <Download className="w-4 h-4 shrink-0" />
+                      <span>Tải .exe thuần</span>
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full h-10 px-3 rounded-lg bg-[#e8eaed] dark:bg-[#2c3036] text-[#5f6368] dark:text-[#9aa0a6] text-sm font-medium inline-flex items-center justify-center gap-1.5 cursor-not-allowed whitespace-nowrap"
+                    >
+                      <span>.exe thuần (Sắp có)</span>
+                    </button>
+                  )}
+
+                  {app.exePortableUrl ? (
+                    <a
+                      href={app.exePortableUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full h-10 px-3 rounded-lg border border-[#01875f] dark:border-[#00a876] bg-white dark:bg-[#1a1c1f] hover:bg-[#e6f4ea] dark:hover:bg-[#0d3126]/60 text-[#01875f] dark:text-[#34d399] text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                    >
+                      <Download className="w-4 h-4 shrink-0" />
+                      <span>Tải .exe Portable</span>
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full h-10 px-3 rounded-lg border border-[#dadce0] dark:border-[#3c4043] bg-transparent text-[#5f6368] dark:text-[#9aa0a6] text-sm font-medium inline-flex items-center justify-center gap-1.5 cursor-not-allowed whitespace-nowrap"
+                    >
+                      <span>.exe Portable (Sắp có)</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Android (.apk) */}

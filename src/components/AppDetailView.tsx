@@ -411,7 +411,7 @@ export function AppDetailView({
                 <dt className="text-xs text-[#5f6368] dark:text-[#9aa0a6]">Dung lượng Windows (.exe)</dt>
                 <dd className="mt-1 font-medium text-[#202124] dark:text-[#f1f3f4] tabular-nums">
                   {app.sizeBreakdown.pc}
-                  {!app.exeUrl && (
+                  {!app.exeUrl && !app.exePortableUrl && (
                     <span className="ml-1.5 text-xs font-normal text-[#5f6368] dark:text-[#9aa0a6]">
                       (Sắp có)
                     </span>

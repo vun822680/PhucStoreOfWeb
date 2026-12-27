@@ -42,6 +42,7 @@ export interface AppItem {
   platforms: string[];
   webUrl: string;
   exeUrl: string;
+  exePortableUrl?: string;
   apkUrl: string;
   iconUrl?: string;
   shortDescription: string;
